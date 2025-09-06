@@ -1,0 +1,74 @@
+;
+#TERMINAL 0
+#UNFINISHED
+#LOGON 1600
+Shell Terminal Access 5-b<299.12.923.59>
+#INFORMATION
+***INCOMING MESSAGE FROM LEELA***
+
+I just finished a cursory examination of the Marathon’s radar, infrared and visual light sensor logs.  I’ve determined that the Alien ship must have a faster-than-light drive because I have found no record of a ship entering the Tau Ceti System.  Considering how extensive the Marathon’s sensors are, it would be almost impossible to conceal a ship as big as the Pfhor’s, which is nearly two kilometers long.
+
+With this knowledge, sending a light-speed transmission to Sol may be futile, but it is the only possible way to warn Earth of a hostile alien race.  We $Bmust$b try.
+
+When the Aliens initially attacked, the entire G-4 Sunbathing Loading Station suffered explosive decompression, leaving the entire station in vacuum. 
+
+Since the area is in vacuum, you will need to replenish your oxygen supply.  There is an oxygen supply outlet in the center of the Station.
+
+#PICT 1631
+This is where you are now. 
+
+The secondary relay needs to be manually reset.  The dish array is in the upper left corner(of the map) of the G4-Sunbathing Landing Station.
+
+#PICT 1632
+This is the dish array.  Once you reach it, reset all four of the control switches.
+
+#PICT 1633
+Proceed to the terminal at this location, and I will transport you off the station.
+
+The area’s doors are not functioning properly, so I don’t know the best route to the dish array.  You will have to find it yourself.
+
+***END OF MESSAGE***
+#LOGOFF 1600
+Shell Terminal Access 5-b<299.12.923.59>
+#ENDTERMINAL 0
+;
+#TERMINAL 1
+#UNFINISHED
+#LOGON 1600
+Public Access Terminal<74.39.299.591>
+#INFORMATION
+***INCOMING MESSAGE FROM LEELA***
+
+You have not reset the all of the controls.  It is imperative that we warn Earth.
+
+Find the controls and activate them.
+
+***END MESSAGE***
+#LOGOFF 1600
+Public Access Terminal<74.39.299.591>
+#END
+#FINISHED
+#LOGON 1600
+Public Access Terminal<74.39.299.591>
+#INFORMATION
+***INCOMING MESSAGE FROM LEELA***
+
+You have done well.  I have sent a message to Earth.  I sent all of the information I have on the Pfhor: their behavior; their technology.  The message will arrive in ninety-two years.
+
+There has been a swift attack on the Engineering Section.  The Pfhor have brought in heavier troops, and the security details in that section of the ship are being overrun.
+
+The recent lull in the battle must have been an effort at reorganization.  We must defeat the Pfhor by subterfuge of some sort, as I am afraid we are doomed if we continue to meet them in battle.  Their resources appear limitless, and I have reason to believe there may be other Pfhor ships in nearby systems.
+ 
+I am sending you to the Engineering Section to rescue the security detachment.  You will have to clear the area of Aliens.
+
+Teleport when ready.
+
+***END MESSAGE***
+
+
+$B***JUMP PAD ACTIVATION INITIATION START***
+***TRANSPORT WHEN READY***
+#LOGOFF 1600
+Public Access Terminal<74.39.299.591>
+#INTERLEVEL TELEPORT 9
+#ENDTERMINAL 1
