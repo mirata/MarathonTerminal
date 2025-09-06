@@ -1,13 +1,23 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { Box, ComboboxItem, Flex, NumberInput, Select } from '@mantine/core';
+import { Box, Button, ComboboxItem, Flex, NumberInput, Select } from '@mantine/core';
 
-import { Screen, ScreenType, TerminalMode, useTerminals } from '~/hooks/terminals';
+import { Screen, ScreenType, Terminal, TerminalMode, useTerminals } from '~/hooks/terminals';
 
 import classes from './TerminalPage.module.scss';
 
-const toMode = (m: string): TerminalMode => TerminalMode[m as keyof typeof TerminalMode] ?? TerminalMode.UNFINISHED;
+const toMode = (m: string | number): TerminalMode =>
+  TerminalMode[m as keyof typeof TerminalMode] ?? TerminalMode.UNFINISHED;
+
+const getTerminalForMode = (terminal: Terminal | undefined, mode: TerminalMode) => {
+  if (!terminal) return undefined;
+  return mode === TerminalMode.FAILURE
+    ? terminal?.failure
+    : mode === TerminalMode.FINISHED
+      ? terminal?.finished
+      : terminal?.unfinished;
+};
 
 export const TerminalPage = () => {
   const navigate = useNavigate();
@@ -48,9 +58,17 @@ export const TerminalPage = () => {
     [setTerminalNumber],
   );
 
+  const setModeNumberManual = useCallback(
+    (value: string | number) => {
+      setMode(+value);
+      setScreenIndex(0);
+    },
+    [setTerminalNumber],
+  );
+
   const setModeManual = useCallback(
     (_value: string | null, option: ComboboxItem) => {
-      setMode(+option.value as TerminalMode);
+      setMode(toMode(+option.value));
       setScreenIndex(0);
     },
     [setMode],
@@ -67,14 +85,76 @@ export const TerminalPage = () => {
 
   const level = levels?.find((l) => l.levelNumber === Number(levelNumber));
   const terminal = level?.terminals.find((t) => t.terminalNumber === Number(terminalNumber));
-  const terminalMode =
-    mode === TerminalMode.FAILURE
-      ? terminal?.failure
-      : mode === TerminalMode.FINISHED
-        ? terminal?.finished
-        : terminal?.unfinished;
+  const terminalMode = getTerminalForMode(terminal, mode);
+
+  const availableModes = modes.filter((m) => {
+    return (
+      (!!terminal?.failure && m.value === TerminalMode.FAILURE.toString()) ||
+      (!!terminal?.finished && m.value === TerminalMode.FINISHED.toString()) ||
+      (!!terminal?.unfinished && m.value === TerminalMode.UNFINISHED.toString())
+    );
+  });
 
   const screen: Screen | undefined = terminalMode?.screens.find((_, i) => i === Number(screenIndex));
+
+  const prev = useCallback(() => {
+    if (!level || !terminal || !terminalMode) return;
+    if (screenIndex > 0) {
+      setScreenIndex(screenIndex - 1);
+      return;
+    }
+    if (availableModes.length > 1) {
+      const currentModeIndex = availableModes.findIndex((m) => +m.value === mode);
+      if (currentModeIndex > 0) {
+        const mode = +availableModes[currentModeIndex - 1].value as TerminalMode;
+        setMode(mode);
+        setScreenIndex(getTerminalForMode(terminal, mode)?.screens.length! - 1);
+        return;
+      }
+    }
+    if (terminalNumber > 0) {
+      setTerminalNumber(terminalNumber - 1);
+      setMode(TerminalMode.UNFINISHED);
+      setScreenIndex(0);
+      return;
+    }
+    if (levelNumber > 0) {
+      setLevelNumber(levelNumber - 1);
+      setTerminalNumber(0);
+      setMode(TerminalMode.UNFINISHED);
+      setScreenIndex(0);
+      return;
+    }
+  }, [screenIndex, levels]);
+
+  const next = useCallback(() => {
+    if (!level || !terminal || !terminalMode) return;
+    if (screenIndex < terminalMode.screens.length - 1) {
+      setScreenIndex(screenIndex + 1);
+      return;
+    }
+    if (availableModes.length > 1) {
+      const currentModeIndex = availableModes.findIndex((m) => +m.value === mode);
+      if (currentModeIndex >= 0 && currentModeIndex < availableModes.length - 1) {
+        setMode(+availableModes[currentModeIndex + 1].value as TerminalMode);
+        setScreenIndex(0);
+        return;
+      }
+    }
+    if (terminalNumber < (level?.terminals.length ?? 0) - 1) {
+      setTerminalNumber(terminalNumber + 1);
+      setMode(TerminalMode.UNFINISHED);
+      setScreenIndex(0);
+      return;
+    }
+    if (levelNumber < 26) {
+      setLevelNumber(levelNumber + 1);
+      setTerminalNumber(0);
+      setMode(TerminalMode.UNFINISHED);
+      setScreenIndex(0);
+      return;
+    }
+  }, [screenIndex, levels]);
 
   const image = <>{screen?.image ? <img className={classes.image} src={`/PICT/0${screen.image}.bmp`} /> : null}</>;
 
@@ -185,42 +265,61 @@ export const TerminalPage = () => {
         {screen?.type === ScreenType.INFORMATION && infoScreen(screen)}
         {screen?.type === ScreenType.PICT && picScreen(screen)}
       </Flex>
-      <Flex my="md" gap="xs">
-        <NumberInput
-          step={1}
-          min={0}
-          label="Level"
-          max={26}
-          value={levelNumber}
-          onChange={setLevelNumberManual}
-          data-test-id="level-number"
-        />
-        <NumberInput
-          step={1}
-          min={0}
-          label="Terminal"
-          max={level?.terminals.length ? level?.terminals.length - 1 : 0}
-          value={terminalNumber}
-          onChange={setTerminalNumberManual}
-          data-test-id="terminal-number"
-        />
-        <Select
-          label="Mode"
-          value={mode.toString()}
-          onChange={setModeManual}
-          data-test-id="mode-select"
-          data={modes}
-        ></Select>
-        <NumberInput
-          step={1}
-          min={0}
-          label="Screen"
-          max={terminalMode?.screens.length ? terminalMode?.screens.length - 1 : 0}
-          value={screenIndex}
-          onChange={setScreenIndexManual}
-          data-test-id="screen-number"
-        />
-      </Flex>
+      <div className={classes.controls}>
+        <Flex my="md" gap="xs">
+          <NumberInput
+            step={1}
+            min={0}
+            label="Level"
+            max={26}
+            value={levelNumber}
+            onChange={setLevelNumberManual}
+            data-test-id="level-number"
+          />
+          <NumberInput
+            step={1}
+            min={0}
+            label="Terminal"
+            max={level?.terminals.length ? level?.terminals.length - 1 : 0}
+            value={terminalNumber}
+            onChange={setTerminalNumberManual}
+            data-test-id="terminal-number"
+          />
+          <NumberInput
+            step={1}
+            min={0}
+            label="Terminal"
+            max={2}
+            value={mode}
+            onChange={setModeNumberManual}
+            data-test-id="mode-number"
+          />
+          <Select
+            label="Mode"
+            value={mode.toString()}
+            onChange={setModeManual}
+            data-test-id="mode-select"
+            data={availableModes}
+          ></Select>
+          <NumberInput
+            step={1}
+            min={0}
+            label="Screen"
+            max={terminalMode?.screens.length ? terminalMode?.screens.length - 1 : 0}
+            value={screenIndex}
+            onChange={setScreenIndexManual}
+            data-test-id="screen-number"
+          />
+        </Flex>
+        <Flex gap="xs">
+          <Button variant="subtle" onClick={prev}>
+            Prev
+          </Button>{' '}
+          <Button variant="subtle" onClick={next}>
+            Next
+          </Button>
+        </Flex>
+      </div>
     </>
   );
 };
