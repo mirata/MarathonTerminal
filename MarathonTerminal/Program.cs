@@ -68,7 +68,7 @@ public static class Program
 
             var json = JsonSerializer.Serialize(levels, options);
 
-            await File.WriteAllTextAsync($@"C:\Projects\Test\MarathonTerminal\client\public\terminals.json", json, Encoding.UTF8, cancellationToken);
+            //await File.WriteAllTextAsync($@"C:\Projects\Test\MarathonTerminal\client\public\terminals.json", json, Encoding.UTF8, cancellationToken);
             return 0;
         }
         catch (Exception ex)

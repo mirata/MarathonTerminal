@@ -1,4 +1,4 @@
-import { levels, Terminal, TerminalState } from './terminals';
+import { levels, Terminal, TerminalState } from '../../client/src/hooks/levels';
 import { Page, expect, test } from '@playwright/test';
 
 const selectLevel = async (page: Page, levelNumber: number) => {
@@ -31,22 +31,24 @@ const generateScreenshots = async (page: Page, levelNumber: number, terminalNumb
   }
 };
 
-test('test', async ({ page }) => {
+test('generateTerminalImages', async ({ page }) => {
   await page.goto('http://localhost:3000/');
   await page.setViewportSize({ width: 1920, height: 1080 });
 
   for (const level of levels) {
     for (const terminal of level.terminals) {
       if (terminal.unfinished) {
-        generateScreenshots(page, level.levelNumber, terminal.terminalNumber, terminal.unfinished, 'U');
+        console.log(`Generating screenshots for Level ${level.levelNumber}, Terminal ${terminal.terminalNumber} (Unfinished)`);
+        await generateScreenshots(page, level.levelNumber, terminal.terminalNumber, terminal.unfinished, 'U');
       }
       if (terminal.finished) {
-        generateScreenshots(page, level.levelNumber, terminal.terminalNumber, terminal.finished, 'F');
+        console.log(`Generating screenshots for Level ${level.levelNumber}, Terminal ${terminal.terminalNumber} (Finished)`);
+        await generateScreenshots(page, level.levelNumber, terminal.terminalNumber, terminal.finished, 'F');
       }
       if (terminal.failure) {
-        generateScreenshots(page, level.levelNumber, terminal.terminalNumber, terminal.failure, 'X');
+        console.log(`Generating screenshots for Level ${level.levelNumber}, Terminal ${terminal.terminalNumber} (Failure)`);
+        await generateScreenshots(page, level.levelNumber, terminal.terminalNumber, terminal.failure, 'X');
       }
     }
-    break;
   }
 });

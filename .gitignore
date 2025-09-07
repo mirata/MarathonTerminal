@@ -53,3 +53,5 @@ server/src/Api/publish
 # Python virtual environments
 .venv
 .venv-312
+
+/playwright/tests/screenshots

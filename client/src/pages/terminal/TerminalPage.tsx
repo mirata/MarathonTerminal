@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { Box, Button, ComboboxItem, Flex, NumberInput, Select } from '@mantine/core';
 
-import { Screen, ScreenType, Terminal, TerminalMode, useTerminals } from '~/hooks/terminals';
+import { Level, Screen, ScreenType, Terminal, TerminalMode, levels } from '~/hooks/levels';
 
 import classes from './TerminalPage.module.scss';
 
@@ -18,6 +18,10 @@ const getTerminalForMode = (terminal: Terminal | undefined, mode: TerminalMode) 
       ? terminal?.finished
       : terminal?.unfinished;
 };
+
+const getLevel = (levelNumber: number) => levels.find((l) => l.levelNumber === Number(levelNumber));
+const getTerminal = (level: Level | undefined, terminalNumber: number) =>
+  level?.terminals.find((t) => t.terminalNumber === terminalNumber);
 
 export const TerminalPage = () => {
   const navigate = useNavigate();
@@ -81,10 +85,8 @@ export const TerminalPage = () => {
     [setScreenIndex],
   );
 
-  const { data: levels = [] } = useTerminals();
-
-  const level = levels?.find((l) => l.levelNumber === Number(levelNumber));
-  const terminal = level?.terminals.find((t) => t.terminalNumber === Number(terminalNumber));
+  const level = getLevel(levelNumber);
+  const terminal = getTerminal(level, terminalNumber);
   const terminalMode = getTerminalForMode(terminal, mode);
 
   const availableModes = modes.filter((m) => {
@@ -103,26 +105,40 @@ export const TerminalPage = () => {
       setScreenIndex(screenIndex - 1);
       return;
     }
-    if (availableModes.length > 1) {
-      const currentModeIndex = availableModes.findIndex((m) => +m.value === mode);
-      if (currentModeIndex > 0) {
-        const mode = +availableModes[currentModeIndex - 1].value as TerminalMode;
-        setMode(mode);
-        setScreenIndex(getTerminalForMode(terminal, mode)?.screens.length! - 1);
-        return;
-      }
+    const currentModeIndex = availableModes.findIndex((m) => +m.value === mode);
+    if (currentModeIndex > 0) {
+      const mode = +availableModes[currentModeIndex - 1].value as TerminalMode;
+      setMode(mode);
+      setScreenIndex(getTerminalForMode(terminal, mode)?.screens.length! - 1);
+      return;
     }
     if (terminalNumber > 0) {
-      setTerminalNumber(terminalNumber - 1);
-      setMode(TerminalMode.UNFINISHED);
-      setScreenIndex(0);
+      const t = terminalNumber - 1;
+      setTerminalNumber(t);
+      const term = getTerminal(level, t);
+      const mode = term?.failure
+        ? TerminalMode.FAILURE
+        : term?.finished
+          ? TerminalMode.FINISHED
+          : TerminalMode.UNFINISHED;
+      setMode(mode);
+      setScreenIndex(getTerminalForMode(term, mode)?.screens.length! - 1);
       return;
     }
     if (levelNumber > 0) {
-      setLevelNumber(levelNumber - 1);
-      setTerminalNumber(0);
-      setMode(TerminalMode.UNFINISHED);
-      setScreenIndex(0);
+      const l = levelNumber - 1;
+      setLevelNumber(l);
+      const lv = getLevel(l);
+      const t = lv?.terminals?.reduce((max, t) => (t.terminalNumber > max ? t.terminalNumber : max), 0) ?? 0;
+      setTerminalNumber(t);
+      const term = getTerminal(lv, t);
+      const mode = term?.failure
+        ? TerminalMode.FAILURE
+        : term?.finished
+          ? TerminalMode.FINISHED
+          : TerminalMode.UNFINISHED;
+      setMode(mode);
+      setScreenIndex(getTerminalForMode(term, mode)?.screens.length! - 1);
       return;
     }
   }, [screenIndex, levels]);
@@ -213,13 +229,9 @@ export const TerminalPage = () => {
             <Box ml="auto">1232 08.25.2337</Box>
           </Flex>
         </div>
-        <div className={classes.content}>
-          <div>
-            <Flex gap="xs" direction="column">
-              <div className={classes.infoContainer} dangerouslySetInnerHTML={{ __html: screen.text ?? '' }} />
-            </Flex>
-          </div>
-        </div>
+        <Flex className={classes.content} gap="xs" direction="column">
+          <div className={classes.infoContainer} dangerouslySetInnerHTML={{ __html: screen.text ?? '' }} />
+        </Flex>
         <div className={classes.bottom}>
           <Flex>
             <Box>PgUp/PgDn/Arrows to Scroll</Box>
@@ -239,14 +251,10 @@ export const TerminalPage = () => {
             <Box ml="auto">1232 08.25.2337</Box>
           </Flex>
         </div>
-        <div className={classes.content}>
-          <div>
-            <Flex gap="xs" direction="row">
-              <div className={classes.imageContainer}>{image}</div>
-              <div className={classes.infoContainer} dangerouslySetInnerHTML={{ __html: screen.text ?? '' }} />
-            </Flex>
-          </div>
-        </div>
+        <Flex className={classes.content} gap="xs" direction="row">
+          <div className={classes.imageContainer}>{image}</div>
+          <div className={classes.infoContainer} dangerouslySetInnerHTML={{ __html: screen.text ?? '' }} />
+        </Flex>
         <div className={classes.bottom}>
           <Flex>
             <Box>PgUp/PgDn/Arrows to Scroll</Box>
@@ -288,7 +296,7 @@ export const TerminalPage = () => {
           <NumberInput
             step={1}
             min={0}
-            label="Terminal"
+            label="Mode"
             max={2}
             value={mode}
             onChange={setModeNumberManual}
