@@ -17,11 +17,11 @@ const selectScreen = async (page: Page, screenNumber: number) => {
   await page.locator('[data-test-id="screen-number"]').fill(screenNumber.toString());
 };
 
-const generateScreenshots = async (page: Page, levelNumber: number, terminalNumber: number,  state: TerminalState, code: string) => {
+const generateScreenshots = async (page: Page, levelNumber: number, terminalNumber: number,  mode: number, state: TerminalState, code: string) => {
   for (let i = 0; i < state.screens.length; i++) {
     await selectLevel(page, levelNumber);
     await selectTerminal(page, terminalNumber);
-    await selectMode(page, 0);
+    await selectMode(page, mode);
     await selectScreen(page, i);
     //introduce delay
     await page.waitForTimeout(100);
@@ -39,15 +39,15 @@ test('generateTerminalImages', async ({ page }) => {
     for (const terminal of level.terminals) {
       if (terminal.unfinished) {
         console.log(`Generating screenshots for Level ${level.levelNumber}, Terminal ${terminal.terminalNumber} (Unfinished)`);
-        await generateScreenshots(page, level.levelNumber, terminal.terminalNumber, terminal.unfinished, 'U');
+        await generateScreenshots(page, level.levelNumber, terminal.terminalNumber, 0, terminal.unfinished, 'U');
       }
       if (terminal.finished) {
         console.log(`Generating screenshots for Level ${level.levelNumber}, Terminal ${terminal.terminalNumber} (Finished)`);
-        await generateScreenshots(page, level.levelNumber, terminal.terminalNumber, terminal.finished, 'F');
+        await generateScreenshots(page, level.levelNumber, terminal.terminalNumber, 1, terminal.finished, 'F');
       }
       if (terminal.failure) {
         console.log(`Generating screenshots for Level ${level.levelNumber}, Terminal ${terminal.terminalNumber} (Failure)`);
-        await generateScreenshots(page, level.levelNumber, terminal.terminalNumber, terminal.failure, 'X');
+        await generateScreenshots(page, level.levelNumber, terminal.terminalNumber, 2, terminal.failure, 'X');
       }
     }
   }

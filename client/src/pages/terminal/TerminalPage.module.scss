@@ -13,9 +13,10 @@
 
 .imageContainer {
   padding: 4px;
+  height: 220px;
   .image {
     transform: scale(0.9);
-    transform-origin: center left;
+    transform-origin: top left;
   }
 }
 
@@ -33,7 +34,7 @@
 
 .content {
   flex: 1;
-  overflow: hidden;
+  // overflow: hidden;
 }
 
 .controls{
