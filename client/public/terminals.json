@@ -777,7 +777,8 @@
               "image": 1600,
               "text": "Public Access Terminal 8-f\u0026lt;29.43.95.93\u0026gt;"
             }
-          ]
+          ],
+          "teleport": 6
         }
       },
       {
@@ -1274,7 +1275,8 @@
               "image": 1600,
               "text": "Public Access Terminal\u0026lt;78.39.3.91\u0026gt;"
             }
-          ]
+          ],
+          "teleport": 11
         }
       }
     ]

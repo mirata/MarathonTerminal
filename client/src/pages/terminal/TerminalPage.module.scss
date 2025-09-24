@@ -9,6 +9,7 @@
   font-family: 'Courier New', Courier, monospace;
   transform: scale(2);
   transform-origin: top center;
+  // transform: scale(0.125);
 }
 
 .imageContainer {
@@ -20,7 +21,7 @@
   }
 }
 
-.infoContainer{
+.infoContainer {
   padding: 4px;
 }
 
@@ -37,6 +38,6 @@
   // overflow: hidden;
 }
 
-.controls{
+.controls {
   padding-top: 300px;
 }

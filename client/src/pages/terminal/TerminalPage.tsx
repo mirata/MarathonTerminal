@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { Fragment, useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { Box, Button, ComboboxItem, Flex, NumberInput, Select } from '@mantine/core';
@@ -327,6 +327,17 @@ export const TerminalPage = () => {
             Next
           </Button>
         </Flex>
+        {/* <pre>
+          {levels.map((l) => (
+            <Fragment key={l.levelNumber}>
+              {l.terminals.map((t) => (
+                <div key={t.terminalNumber}>
+                  TerminalManager.Get().definitions.Push(new("TerminalDefinition").Init({l.levelNumber}, {t.terminalNumber}, {t.unfinished?.screens.length ?? 0}, {t.unfinished?.teleport ?? 0}, {t.finished?.screens.length ?? 0}, {t.finished?.teleport ?? 0}, {t.failure?.screens.length ?? 0}, {t.failure?.teleport ?? 0}));
+                </div>
+              ))}
+            </Fragment>
+          ))}
+        </pre> */}
       </div>
     </>
   );

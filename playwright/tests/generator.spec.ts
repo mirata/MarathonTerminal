@@ -24,9 +24,9 @@ const generateScreenshots = async (page: Page, levelNumber: number, terminalNumb
     await selectMode(page, mode);
     await selectScreen(page, i);
     //introduce delay
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(20);
     await page.locator('[data-test-id="terminal-screen"]').screenshot({
-      path: `tests/screenshots/${levelNumber.toString().padStart(2, '0')}${terminalNumber}${code}${i}.png`,
+      path: `tests/screenshots/T${levelNumber.toString().padStart(2, '0')}${terminalNumber}${code}${i}.png`,
     });
   }
 };
