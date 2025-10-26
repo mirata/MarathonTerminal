@@ -850,6 +850,7 @@ export const levels: Level[] = [
               text: 'Public Access Terminal 8-f&lt;29.43.95.93&gt;',
             },
           ],
+          teleport: 6,
         },
       },
       {
@@ -1384,6 +1385,7 @@ export const levels: Level[] = [
               text: 'Public Access Terminal&lt;78.39.3.91&gt;',
             },
           ],
+          teleport: 11,
         },
       },
     ],
